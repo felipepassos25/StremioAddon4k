@@ -12,7 +12,7 @@ app.get('/manifest.json', (req, res) => {
         resources: ["catalog", "meta", "stream"],
         types: ["movie"],
         catalogs: [
-            {type: "movie", id: "comando4k", name: "Filmes 4K Comando"}
+            { type: "movie", id: "comando4k", name: "Filmes 4K Comando" }
         ]
     });
 });
@@ -26,8 +26,11 @@ app.get('/catalog/:type/:id', async (req, res) => {
 
         let movies = [];
         $('.movie-item').each((i, el) => {
+            const relativeLink = $(el).find('a').attr('href');
+            const absoluteLink = new URL(relativeLink, 'https://comando4kfilmes.xyz').href;
+
             movies.push({
-                id: $(el).find('a').attr('href'), // link da página do filme
+                id: absoluteLink, // URL completa
                 name: $(el).find('h2').text(),
                 type: 'movie',
                 poster: $(el).find('img').attr('src')
@@ -69,23 +72,3 @@ app.get('/stream/:type/:id', async (req, res) => {
         let streams = [];
         $('.download-links a').each((i, el) => {
             const linkText = $(el).text();
-            if (linkText.includes('4K')) { // filtra apenas 4K
-                streams.push({
-                    title: $('.movie-title').text(),
-                    url: $(el).attr('href'),
-                    quality: '2160p',
-                    type: 'movie'
-                });
-            }
-        });
-
-        res.json(streams);
-    } catch (err) {
-        console.error(err);
-        res.json([]);
-    }
-});
-
-// Inicia o servidor
-app.listen(7000, () => console.log('Addon Comando 4K rodando na porta 7000'));
-
